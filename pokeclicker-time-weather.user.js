@@ -5,7 +5,7 @@
 // @description   Adds selectors to change the in-game time and weather, and freezes the selected weather
 // @copyright     https://github.com/Ephenia
 // @license       GPL-3.0 License
-// @version       1.5.1
+// @version       1.5.2
 
 // @homepageURL   https://github.com/Ephenia/Pokeclicker-Scripts/
 // @supportURL    https://github.com/Ephenia/Pokeclicker-Scripts/issues
@@ -29,67 +29,54 @@ function initWeatherChange() {
 
     const controls = document.createElement('div');
     controls.id = 'time-weather-changer-controls';
+    controls.className = 'p-2 border-bottom';
+
+    const formRow = document.createElement('div');
+    formRow.className = 'form-row';
+
+    const timeColumn = document.createElement('div');
+    timeColumn.className = 'col-6';
+
+    const timeLabel = document.createElement('label');
+    timeLabel.className = 'mb-1';
+    timeLabel.htmlFor = 'change-time-select';
+    timeLabel.textContent = 'Heure';
 
     const timeSelect = document.createElement('select');
+    timeSelect.className = 'form-control form-control-sm';
     timeSelect.innerHTML = '<option value="-1">Default Time</option>\n' + Array.from({ length: 24 }, (_, hour) => `<option value="${hour}">${String(hour).padStart(2, '0')}:00</option>`).join('\n');
     timeSelect.id = 'change-time-select';
     timeSelect.value = timeChangerOffset === 0 ? '-1' : new Date(Date.now() + timeChangerOffset).getHours();
 
+    timeColumn.append(timeLabel, timeSelect);
+
+    const weatherColumn = document.createElement('div');
+    weatherColumn.className = 'col-6';
+
+    const weatherLabel = document.createElement('label');
+    weatherLabel.className = 'mb-1';
+    weatherLabel.htmlFor = 'change-weather-select';
+    weatherLabel.textContent = 'Météo';
+
     // Make selectbox
     const weatherSelect = document.createElement('select');
+    weatherSelect.className = 'form-control form-control-sm';
     weatherSelect.innerHTML = '<option value="-1">Default Weather</option>\n' + GameHelper.enumSelectOption(WeatherType).map((w) => `<option value="${w.value}">${w.name}</option>`).join('\n');
     weatherSelect.id = 'change-weather-select';
     weatherSelect.value = weatherChangerWeather;
 
-    const timeLabel = document.createElement('label');
-    timeLabel.htmlFor = 'change-time-select';
-    timeLabel.textContent = 'Heure';
+    weatherColumn.append(weatherLabel, weatherSelect);
+    formRow.append(timeColumn, weatherColumn);
+    controls.append(formRow);
 
-    const weatherLabel = document.createElement('label');
-    weatherLabel.htmlFor = 'change-weather-select';
-    weatherLabel.textContent = 'Météo';
-
-    controls.append(timeLabel, timeSelect, weatherLabel, weatherSelect);
-
-    const townMap = document.querySelector('#townMap');
-    const dayCycleButton = townMap?.querySelector('button[data-bind*="DayCycle.color"]');
-    if (dayCycleButton) {
-        dayCycleButton.before(controls);
-    } else if (townMap) {
-        townMap.prepend(controls);
-    } else {
+    const mapBody = document.querySelector('#townMap #mapBody');
+    if (!mapBody) {
         return;
     }
+    mapBody.prepend(controls);
 
     timeSelect.addEventListener('change', (event) => { changeTime(event); });
     weatherSelect.addEventListener('change', (event) => { changeWeather(event); });
-    addGlobalStyle(`
-        #time-weather-changer-controls {
-            position: absolute;
-            right: 100px;
-            top: 10px;
-            display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 6px;
-            max-width: calc(100vw - 20px);
-            padding: 4px 6px;
-            border-radius: 4px;
-            background: rgba(0, 0, 0, 0.65);
-            z-index: 1000;
-        }
-        #time-weather-changer-controls label {
-            color: #fff;
-            font-size: 13px;
-            font-weight: bold;
-        }
-        #time-weather-changer-controls select {
-            width: auto;
-            height: 28px;
-            padding: 2px 4px;
-            font-size: 13px;
-        }
-    `);
 
     overrideGenerateWeather();
     overrideGameHelperTime();
@@ -148,16 +135,6 @@ function overrideGameHelperTime() {
 function updateGameTime() {
     GameHelper.tick();
     Weather.generateWeather(GameHelper.currentTime());
-}
-
-function addGlobalStyle(css) {
-    var head, style;
-    head = document.getElementsByTagName('head')[0];
-    if (!head) { return; }
-    style = document.createElement('style');
-    style.type = 'text/css';
-    style.innerHTML = css;
-    head.appendChild(style);
 }
 
 function loadEpheniaScript(scriptName, initFunction, priorityFunction) {
