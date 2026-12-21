@@ -5,7 +5,7 @@
 // @description   Adds selectors to change the in-game time and weather, and freezes the selected weather
 // @copyright     https://github.com/Ephenia
 // @license       GPL-3.0 License
-// @version       1.5.0
+// @version       1.5.1
 
 // @homepageURL   https://github.com/Ephenia/Pokeclicker-Scripts/
 // @supportURL    https://github.com/Ephenia/Pokeclicker-Scripts/issues
@@ -41,7 +41,15 @@ function initWeatherChange() {
     weatherSelect.id = 'change-weather-select';
     weatherSelect.value = weatherChangerWeather;
 
-    controls.append(timeSelect, weatherSelect);
+    const timeLabel = document.createElement('label');
+    timeLabel.htmlFor = 'change-time-select';
+    timeLabel.textContent = 'Heure';
+
+    const weatherLabel = document.createElement('label');
+    weatherLabel.htmlFor = 'change-weather-select';
+    weatherLabel.textContent = 'Météo';
+
+    controls.append(timeLabel, timeSelect, weatherLabel, weatherSelect);
 
     const townMap = document.querySelector('#townMap');
     const dayCycleButton = townMap?.querySelector('button[data-bind*="DayCycle.color"]');
@@ -55,7 +63,33 @@ function initWeatherChange() {
 
     timeSelect.addEventListener('change', (event) => { changeTime(event); });
     weatherSelect.addEventListener('change', (event) => { changeWeather(event); });
-    addGlobalStyle('#time-weather-changer-controls { position: absolute; right: 100px; top: 10px; display: flex; gap: 4px; } #time-weather-changer-controls select { width: auto; height: 20px; font-size: 9px; }');
+    addGlobalStyle(`
+        #time-weather-changer-controls {
+            position: absolute;
+            right: 100px;
+            top: 10px;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            max-width: calc(100vw - 20px);
+            padding: 4px 6px;
+            border-radius: 4px;
+            background: rgba(0, 0, 0, 0.65);
+            z-index: 1000;
+        }
+        #time-weather-changer-controls label {
+            color: #fff;
+            font-size: 13px;
+            font-weight: bold;
+        }
+        #time-weather-changer-controls select {
+            width: auto;
+            height: 28px;
+            padding: 2px 4px;
+            font-size: 13px;
+        }
+    `);
 
     overrideGenerateWeather();
     overrideGameHelperTime();
