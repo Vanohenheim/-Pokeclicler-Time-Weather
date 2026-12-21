@@ -5,7 +5,7 @@
 // @description   Adds selectors to change the in-game time and weather, and freezes the selected weather
 // @copyright     https://github.com/Ephenia
 // @license       GPL-3.0 License
-// @version       1.5.2
+// @version       1.5.3
 
 // @homepageURL   https://github.com/Ephenia/Pokeclicker-Scripts/
 // @supportURL    https://github.com/Ephenia/Pokeclicker-Scripts/issues
@@ -29,7 +29,7 @@ function initWeatherChange() {
 
     const controls = document.createElement('div');
     controls.id = 'time-weather-changer-controls';
-    controls.className = 'p-2 border-bottom';
+    controls.className = 'p-2';
 
     const formRow = document.createElement('div');
     formRow.className = 'form-row';
@@ -38,12 +38,13 @@ function initWeatherChange() {
     timeColumn.className = 'col-6';
 
     const timeLabel = document.createElement('label');
-    timeLabel.className = 'mb-1';
+    timeLabel.className = 'sr-only';
     timeLabel.htmlFor = 'change-time-select';
-    timeLabel.textContent = 'Heure';
+    timeLabel.textContent = 'Time';
 
     const timeSelect = document.createElement('select');
     timeSelect.className = 'form-control form-control-sm';
+    timeSelect.title = 'Time';
     timeSelect.innerHTML = '<option value="-1">Default Time</option>\n' + Array.from({ length: 24 }, (_, hour) => `<option value="${hour}">${String(hour).padStart(2, '0')}:00</option>`).join('\n');
     timeSelect.id = 'change-time-select';
     timeSelect.value = timeChangerOffset === 0 ? '-1' : new Date(Date.now() + timeChangerOffset).getHours();
@@ -54,13 +55,14 @@ function initWeatherChange() {
     weatherColumn.className = 'col-6';
 
     const weatherLabel = document.createElement('label');
-    weatherLabel.className = 'mb-1';
+    weatherLabel.className = 'sr-only';
     weatherLabel.htmlFor = 'change-weather-select';
-    weatherLabel.textContent = 'Météo';
+    weatherLabel.textContent = 'Weather';
 
     // Make selectbox
     const weatherSelect = document.createElement('select');
     weatherSelect.className = 'form-control form-control-sm';
+    weatherSelect.title = 'Weather';
     weatherSelect.innerHTML = '<option value="-1">Default Weather</option>\n' + GameHelper.enumSelectOption(WeatherType).map((w) => `<option value="${w.value}">${w.name}</option>`).join('\n');
     weatherSelect.id = 'change-weather-select';
     weatherSelect.value = weatherChangerWeather;
@@ -143,7 +145,7 @@ function loadEpheniaScript(scriptName, initFunction, priorityFunction) {
         Notifier.notify({
             type: NotificationConstants.NotificationOption.warning,
             title: scriptName,
-            message: `The '${scriptName}' userscript crashed while loading. Check for updates or disable the script, then restart the game.\n\nReport script issues to the script developer, not to the Pokéclicker team.`,
+            message: `The '${scriptName}' userscript crashed while loading. Check for updates or disable the script, then restart the game.\n\nReport script issues to the script developer, not to the Pokeclicker team.`,
             timeout: GameConstants.DAY,
         });
     }
